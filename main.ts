@@ -10,7 +10,8 @@ import { Cube, moveName } from './cube.mjs';
 import { solve, buildTables } from './twophase.mjs';
 
 const SHORTEN_NODES = 5_000_000; // per cube: bounded shortening pass
-const FIRST_NODES = 2_000_000;   // per cube: deterministic fallback budget
+const REFINE_NODES = 5_000_000;   // per cube: second pass under a shorter length cap
+const FIRST_NODES = 2_000_000;    // per cube: deterministic fallback budget
 
 const inputDir = process.env.MAKEFUN_INPUT_DIR ?? '/input';
 const outputDir = process.env.MAKEFUN_OUTPUT_DIR ?? '/output';
@@ -25,6 +26,11 @@ for (const id of readdirSync(inputDir).sort()) {
   let moves = solve(cube, { maxLength: 22, nodes: SHORTEN_NODES, first: false }).moves;
   if (moves === null) moves = solve(cube, { maxLength: 22, nodes: FIRST_NODES, first: true }).moves;
   if (moves === null) throw new Error(`${id}: no solution found within the deterministic budget`);
+
+  // A second, still clock-free pass under a tighter cap can only improve the answer:
+  // maxLength = length - 1 excludes anything that is not strictly shorter.
+  const shorter = solve(cube, { maxLength: moves.length - 1, nodes: REFINE_NODES, first: false }).moves;
+  if (shorter !== null && shorter.length < moves.length) moves = shorter;
 
   mkdirSync(join(outputDir, id), { recursive: true });
   writeFileSync(join(outputDir, id, 'solution.txt'), moves.map(moveName).join(' ') + '\n');
