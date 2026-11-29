@@ -9,7 +9,7 @@ import { join } from 'node:path';
 import { Cube, moveName } from './cube.mjs';
 import { solve, buildTables } from './twophase.mjs';
 
-const SHORTEN_NODES = 3_000_000; // per cube: bounded shortening pass
+const SHORTEN_NODES = 5_000_000; // per cube: bounded shortening pass
 const FIRST_NODES = 2_000_000;   // per cube: deterministic fallback budget
 
 const inputDir = process.env.MAKEFUN_INPUT_DIR ?? '/input';
